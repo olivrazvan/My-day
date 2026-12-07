@@ -54,6 +54,7 @@ nav button{background:none;border:0;color:#879187;font-size:10px;font-weight:700
 <section id="habits" class="view">
 <div class="greeting">Rutina mea</div><p class="sub">Obiceiuri mici, repetate constant.</p>
 <div class="card"><div class="eyebrow">Ritmul zilei</div><div class="pay"><div><b>06:00</b><div class="muted">Trezire și verificarea zilei</div></div><span class="pill">Dimineața</span></div><div class="pay"><div><b>19:15</b><div class="muted">Responsabilități casnice</div></div><span class="pill">Seara</span></div><div class="pay"><div><b>21:00</b><div class="muted">Încheierea zilei și pregătirea pentru mâine</div></div><span class="pill">Seara</span></div></div>
+<div class="card"><div class="row"><div class="section-title">Responsabilitățile mele</div><button class="btn" onclick="openTask()">+ Adaugă</button></div><div id="routineTaskList"></div><div class="smallnote">Poți adăuga sarcini noi sau le poți șterge pe cele de care nu mai ai nevoie.</div></div>
 <div class="card"><div class="section-title">Regulile mele</div><div class="task"><span>✓</span><div><div class="task-name">Program flexibil</div><div class="task-meta">Poți amâna o sarcină fără să o pierzi.</div></div></div><div class="task"><span>✓</span><div><div class="task-name">Duminică mai lejeră</div><div class="task-meta">15–20 de minute pentru planificare.</div></div></div></div>
 </section>
 <section id="settings" class="view">
@@ -89,7 +90,8 @@ const initial=[
 {name:'Schimbă lenjeria de pat',category:'Casă',repeat:'weekly',days:[5]},
 {name:'Rezolvă mici reparații în casă',category:'Casă',repeat:'once'},
 {name:'Pregătește lucrurile pentru mâine',category:'Personal',repeat:'daily'},
-{name:'Planifică săptămâna viitoare (15–20 min)',category:'Personal',repeat:'weekly',days:[0]}
+{name:'Planifică săptămâna viitoare (15–20 min)',category:'Personal',repeat:'weekly',days:[0]},
+{name:'Curățenie generală',category:'Casă',repeat:'weekly',days:[6]}
 ];
 function todayKey(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function loadData(){
@@ -99,6 +101,10 @@ function loadData(){
  return {tasks:initial.map((t,i)=>({...t,id:i+1,done:false,doneDates:[],snoozedUntil:null})),payments:[],notified:{}};
 }
 let data=loadData();
+if(!data.tasks.some(t=>t.name==='Curățenie generală')){
+ data.tasks.push({id:Date.now()+2,name:'Curățenie generală',category:'Casă',repeat:'weekly',days:[6],done:false,doneDates:[],snoozedUntil:null});
+ localStorage.setItem(KEY,JSON.stringify(data));
+}
 function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function isScheduled(t,d=new Date()){
@@ -120,6 +126,7 @@ function render(){
  let next=data.payments.filter(p=>!p.paid).sort((a,b)=>a.date.localeCompare(b.date))[0];document.getElementById('nextPayment').textContent=next?next.name:'Adaugă prima plată';document.getElementById('nextPaymentMeta').textContent=next?Number(next.amount).toLocaleString('ro-RO')+' lei · Scadentă '+new Date(next.date+'T12:00:00').toLocaleDateString('ro-RO'):'Nu uita de termenele importante.';
  document.getElementById('paymentList').innerHTML=data.payments.length?data.payments.sort((a,b)=>a.date.localeCompare(b.date)).map(p=>{let diff=Math.ceil((new Date(p.date+'T12:00:00')-new Date(todayKey()+'T12:00:00'))/86400000);let label=p.paid?'Achitată':diff<0?'Întârziată':diff===0?'Scadentă azi':`În ${diff} zile`;return `<div class="pay"><div><b>${esc(p.name)}</b><div class="muted">Scadență: ${new Date(p.date+'T12:00:00').toLocaleDateString('ro-RO')} · ${label}</div></div><div style="text-align:right"><div class="amount">${Number(p.amount).toLocaleString('ro-RO')} lei</div><button class="btn ${p.paid?'secondary':'ghost'}" onclick="togglePayment(${p.id})">${p.paid?'Anulează achitarea':'Marchează achitată'}</button></div></div>`}).join(''):'<div class="empty">Nu ai adăugat încă plăți.</div>';
  renderWeek();
+ renderRoutineTasks();
  updateNotificationStatus();
 }
 function renderWeek(){
@@ -130,7 +137,15 @@ function renderWeek(){
 }
 function toggleTask(id){let t=data.tasks.find(x=>x.id===id);if(!t)return;if(t.repeat==='once')t.done=!t.done;else{t.doneDates=t.doneDates||[];let k=todayKey();t.doneDates=t.doneDates.includes(k)?t.doneDates.filter(x=>x!==k):[...t.doneDates,k]}save()}
 function snoozeTask(id,minutes){let t=data.tasks.find(x=>x.id===id);if(!t)return;t.snoozedUntil=new Date(Date.now()+minutes*60000).toISOString();save();alert('Sarcina a fost amânată. Va reapărea după '+minutes+' minute.')}
-function deleteTask(id){data.tasks=data.tasks.filter(t=>t.id!==id);save()}
+function deleteTask(id){
+ let t=data.tasks.find(x=>x.id===id);if(!t)return;
+ if(!confirm('Ștergi sarcina „'+t.name+'”?'))return;
+ data.tasks=data.tasks.filter(x=>x.id!==id);save();
+}
+function renderRoutineTasks(){
+ let el=document.getElementById('routineTaskList');if(!el)return;
+ el.innerHTML=data.tasks.length?data.tasks.map(t=>`<div class="task"><div style="flex:1;min-width:0"><div class="task-name">${esc(t.name)}</div><div class="task-meta">${esc(t.category)} · ${esc(repeatLabel(t))}</div></div><button class="btn ghost" onclick="deleteTask(${t.id})">Șterge</button></div>`).join(''):'<div class="empty">Nu ai încă sarcini. Apasă + Adaugă pentru a crea una.</div>';
+}
 function togglePayment(id){let p=data.payments.find(x=>x.id===id);if(p)p.paid=!p.paid;save()}
 function showView(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));window.scrollTo(0,0)}
 function openTask(){document.getElementById('taskModal').classList.add('show')}

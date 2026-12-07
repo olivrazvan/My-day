@@ -20,7 +20,8 @@
 - Miercuri: curăță baia.
 - Joi: actualizează evidența plăților.
 - Vineri: schimbă lenjeria.
-- Duminică: recomandarea de planificare 15–20 minute rămâne în calendar ca zi de organizare ușoară.
+- Sâmbătă: Curățenie generală (o dată pe săptămână).
+- Duminică: planificare 15–20 minute, ca zi de organizare ușoară.
 
 ## Limitări importante ale notificărilor
 Această versiune verifică orele 06:00, 19:15 și 21:00, precum și plățile scadente, în timp ce aplicația este deschisă și rulează. Dacă iOS suspendă sau închide aplicația, JavaScript-ul nu poate garanta declanșarea notificărilor la acele ore.
@@ -32,3 +33,6 @@ Pentru notificări garantate când aplicația este închisă, este necesară int
 
 ## Backup
 Datele se salvează local în browserul instalat pe iPhone. Folosește Setări → Exportă datele mele înainte de modificări importante sau periodic. Nu șterge datele Safari fără backup.
+
+## Gestionarea sarcinilor
+În fila Rutina → Responsabilitățile mele poți adăuga sarcini noi și șterge sarcini existente. Ștergerea cere confirmare. Curățenia generală este programată sâmbăta.
