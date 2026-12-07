@@ -1,21 +1,34 @@
-# MY DAY – versiune inițială pentru iPhone
+# MY DAY – iPhone PWA v2
 
-## Ce include
-- Dashboard zilnic cu progres și bifarea sarcinilor
-- Cele 14 responsabilități inițiale
-- Calendar săptămânal propus
-- Evidența plăților și marcarea lor ca achitate
-- Adăugare și ștergere sarcini/plăți
-- Salvare locală în browser și export/import copie JSON
-- Structură PWA pentru instalare pe ecranul principal și cache offline
+## Noutăți în v2
+- Sarcini recurente zilnice și săptămânale.
+- Zile săptămânale configurate conform programului stabilit.
+- Bifarea sarcinilor recurente pe zi, fără resetare manuală.
+- Amânarea sarcinilor cu 30 sau 60 de minute.
+- Calendar săptămânal generat din programul real al sarcinilor.
+- Evidența plăților, status achitat/neachitat și afișarea scadențelor.
+- Mementouri pentru plăți cu 3 zile înainte și în ziua scadenței, dacă aplicația poate rula.
+- Cerere de permisiune pentru notificări iOS.
+- Export și import de backup JSON.
+- Migrare automată a sarcinilor și plăților salvate în versiunea v1.
 
-## Important despre notificări
-Această primă versiune NU trimite încă notificări automate programate când aplicația este închisă. Pentru asta este nevoie de găzduire HTTPS și integrarea unui serviciu de notificări web push compatibil cu iOS. Orele 06:00, 19:15 și 21:00 sunt momentan afișate ca program în aplicație.
+## Program implicit
+- Zilnic: verifică ce lipsește din casă, verifică plățile scadente, du gunoiul, fă ordine, pregătește ziua următoare.
+- Luni și miercuri: lista de cumpărături.
+- Marți, joi și sâmbătă: cumpără alimente și aspiră.
+- Luni: verifică plățile personale.
+- Miercuri: curăță baia.
+- Joi: actualizează evidența plăților.
+- Vineri: schimbă lenjeria.
+- Duminică: recomandarea de planificare 15–20 minute rămâne în calendar ca zi de organizare ușoară.
 
-## Instalare pe iPhone
-1. Publică fișierele pe o adresă HTTPS (de exemplu un serviciu de hosting static).
-2. Deschide adresa în Safari pe iPhone.
-3. Apasă Share / Partajare → Add to Home Screen / Adaugă la ecranul principal.
-4. Deschide MY DAY de pe ecranul principal.
+## Limitări importante ale notificărilor
+Această versiune verifică orele 06:00, 19:15 și 21:00, precum și plățile scadente, în timp ce aplicația este deschisă și rulează. Dacă iOS suspendă sau închide aplicația, JavaScript-ul nu poate garanta declanșarea notificărilor la acele ore.
 
-Datele sunt salvate local în browserul/dispozitivul respectiv. Exportă periodic o copie din Setări.
+Pentru notificări garantate când aplicația este închisă, este necesară integrarea Web Push cu un serviciu backend și chei VAPID, apoi abonarea aplicației instalate de pe ecranul principal al iPhone-ului. Aceasta este o etapă tehnică separată și nu este pretinsă ca fiind activă în v2.
+
+## Publicare
+Încarcă fișierele din acest pachet în rădăcina repository-ului GitHub, înlocuind versiunile existente, apoi fă Commit changes. GitHub Pages va publica automat noua versiune.
+
+## Backup
+Datele se salvează local în browserul instalat pe iPhone. Folosește Setări → Exportă datele mele înainte de modificări importante sau periodic. Nu șterge datele Safari fără backup.
